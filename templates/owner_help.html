@@ -1,0 +1,81 @@
+{% extends 'owner_base.html' %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2><i class="fa-solid fa-circle-question" style="color: var(--primary);"></i> Owner Help Center</h2>
+    <p class="text-muted">Everything you need to know about managing your fleet and payouts on DriveEase.</p>
+</div>
+
+<div class="dashboard-section" style="max-width: 900px;">
+    <!-- Razorpay Onboarding Guide -->
+    <div class="glass-card" style="padding: 2.5rem; border-radius: var(--radius-xl); margin-bottom: 3rem; background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);">
+        <h3 style="color: var(--text-main); margin-bottom: 2rem; display: flex; align-items: center; gap: 0.75rem;">
+            <i class="fa-solid fa-credit-card" style="color: var(--primary);"></i>
+            How Automated Payouts Work
+        </h3>
+        
+        <div style="display: grid; gap: 2rem;">
+            <div style="display: flex; gap: 1.5rem; align-items: flex-start;">
+                <div style="width: 40px; height: 40px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; box-shadow: var(--shadow-md);">1</div>
+                <div>
+                    <h4 style="margin: 0 0 0.5rem 0;">Get Your Invitation</h4>
+                    <p style="margin: 0; color: var(--text-muted); line-height: 1.6;">Contact the DriveEase Admin. They will send you an invitation email from <strong>Razorpay Route</strong> to join as a Linked Account.</p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1.5rem; align-items: flex-start;">
+                <div style="width: 40px; height: 40px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; box-shadow: var(--shadow-md);">2</div>
+                <div>
+                    <h4 style="margin: 0 0 0.5rem 0;">Complete Verification (KYC)</h4>
+                    <p style="margin: 0; color: var(--text-muted); line-height: 1.6;">Click the link in the email. You will need to provide your Bank Account details and PAN card on Razorpay's secure portal.</p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1.5rem; align-items: flex-start;">
+                <div style="width: 40px; height: 40px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; box-shadow: var(--shadow-md);">3</div>
+                <div>
+                    <h4 style="margin: 0 0 0.5rem 0;">Copy your Account ID</h4>
+                    <p style="margin: 0; color: var(--text-muted); line-height: 1.6;">Once verified, you'll receive a unique ID (e.g., <strong>acc_G3r7yX5pL0</strong>). Copy this ID carefully.</p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1.5rem; align-items: flex-start;">
+                <div style="width: 40px; height: 40px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; box-shadow: var(--shadow-md);">4</div>
+                <div>
+                    <h4 style="margin: 0 0 0.5rem 0;">Link & Earn Automatically</h4>
+                    <p style="margin: 0; color: var(--text-muted); line-height: 1.6;">Go to <a href="{% url 'owner_payout_settings' %}" style="color: var(--primary); font-weight: 700; text-decoration: none;">Payout Settings</a> and paste your ID. 90% of every customer payment will now be instantly routed to your bank account!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div style="margin-top: 4rem;">
+        <h3 style="margin-bottom: 2rem;"><i class="fa-solid fa-circle-info"></i> Frequently Asked Questions</h3>
+        
+        <div style="display: grid; gap: 1.5rem;">
+            <details style="background: white; padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid #e2e8f0; cursor: pointer;">
+                <summary style="font-weight: 700; color: var(--text-main);">What is the 10% platform fee for?</summary>
+                <p style="margin-top: 1rem; color: var(--text-muted); border-top: 1px solid #f1f5f9; padding-top: 1rem;">The fee covers technical operations, secure payment processing, marketing your vehicle to customers, and our location-aware search infrastructure.</p>
+            </details>
+
+            <details style="background: white; padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid #e2e8f0; cursor: pointer;">
+                <summary style="font-weight: 700; color: var(--text-main);">When will I receive my money?</summary>
+                <p style="margin-top: 1rem; color: var(--text-muted); border-top: 1px solid #f1f5f9; padding-top: 1rem;">With Razorpay Route, the funds are usually transferred to your linked bank account within 2-3 business days after a customer makes a successful payment.</p>
+            </details>
+
+            <details style="background: white; padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid #e2e8f0; cursor: pointer;">
+                <summary style="font-weight: 700; color: var(--text-main);">What if I don't have a Razorpay account ID?</summary>
+                <p style="margin-top: 1rem; color: var(--text-muted); border-top: 1px solid #f1f5f9; padding-top: 1rem;">You can still earn money! Your earnings will accumulate in your dashboard balance. You can then request a manual withdrawal which the Admin will process via standard bank transfer.</p>
+            </details>
+        </div>
+    </div>
+</div>
+
+<style>
+    details summary::-webkit-details-marker { display: none; }
+    details summary { list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details summary::after { content: ' \f078 '; font-family: 'Font Awesome 6 Free'; font-weight: 900; color: #cbd5e1; transition: transform 0.3s; }
+    details[open] summary::after { transform: rotate(180deg); }
+</style>
+{% endblock %}

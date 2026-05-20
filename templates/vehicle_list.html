@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Vehicles</title>
+</head>
+
+<body>
+
+<h2>Available Vehicles</h2>
+
+{% for vehicle in vehicles %}
+
+<div>
+
+<h3>{{ vehicle.vehicle_name }}</h3>
+
+<p>Brand: {{ vehicle.brand }}</p>
+
+<p>Engine CC: {{ vehicle.engine_cc }}</p>
+
+<p>Price per day: {{ vehicle.price_per_day }}</p>
+
+</div>
+
+<hr>
+
+{% endfor %}
+
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard - DriveEase</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Google Fonts: Outfit -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<div class="admin-container">
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+<h2><i class="fa-solid fa-car-side"></i> DriveEase</h2>
+
+<ul>
+
+<li><a href="/admin-dashboard/"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+
+<li><a href="/admin-users/"><i class="fa-solid fa-users"></i> Users</a></li>
+
+<li><a href="/admin-owners/"><i class="fa-solid fa-user-tie"></i> Vehicle Owners</a></li>
+
+<li><a href="/admin-vehicles/"><i class="fa-solid fa-car"></i> Vehicles</a></li>
+
+<li><a href="/admin-bookings/"><i class="fa-solid fa-calendar-check"></i> Bookings</a></li>
+
+<li><a href="/admin-payments/"><i class="fa-solid fa-credit-card"></i> Payments</a></li>
+
+<li><a href="/create-owner/"><i class="fa-solid fa-plus-circle"></i> Create Owner</a></li>
+
+<li><a href="/owner-requests/"><i class="fa-solid fa-envelope-open-text"></i> Owner Requests</a></li>
+
+<li><a href="/logout/"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+
+</ul>
+
+</div>
+
+<!-- Main Content -->
+
+<div class="admin-content">
+
+{% block content %}
+
+{% endblock %}
+
+</div>
+
+</div>
+
+</body>
+</html>

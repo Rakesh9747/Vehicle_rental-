@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="payment-wrapper">
+    <div class="payment-container">
+        <div class="payment-card">
+            <div class="card-header">
+                <div class="icon-box">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2>Secure Checkout</h2>
+                <p>Complete your booking payment securely</p>
+            </div>
+            
+            <div class="booking-summary">
+                <div class="summary-item">
+                    <span class="label">Vehicle</span>
+                    <span class="value">{{ booking.vehicle.vehicle_name }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Duration</span>
+                    <span class="value">{{ booking.days }} Days</span>
+                </div>
+                <div class="divider"></div>
+                <div class="summary-item total">
+                    <span class="label">Total Amount</span>
+                    <span class="value">₹{{ booking.total_amount }}</span>
+                </div>
+            </div>
+
+            <div class="payment-actions">
+                <button id="pay-btn" class="pay-button">
+                    <span>Pay Now</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <div class="secure-badges">
+                    <span><i class="fa-solid fa-lock"></i> SSL Secured</span>
+                    <span><i class="fa-solid fa-check-double"></i> Trusted Payment</span>
+                </div>
+            </div>
+            
+            <div class="cancel-link">
+                <a href="/my_bookings/">Back to Bookings</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .payment-wrapper {
+        padding: 40px 20px;
+        min-height: 80vh;
+        background: radial-gradient(circle at top right, #f8fafc 0%, #f1f5f9 100%);
+    }
+
+    .payment-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .payment-card {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 24px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+        width: 100%;
+        max-width: 450px;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .icon-box {
+        width: 64px;
+        height: 64px;
+        background: #ebf8ff;
+        color: #3182ce;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 20px;
+        margin: 0 auto 1rem;
+        font-size: 1.5rem;
+    }
+
+    .card-header h2 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #1a202c;
+        margin-bottom: 0.5rem;
+    }
+
+    .card-header p {
+        color: #718096;
+        font-size: 0.95rem;
+    }
+
+    .booking-summary {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        border: 1px solid #edf2f7;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+    }
+
+    .summary-item .label {
+        color: #718096;
+        font-size: 0.9rem;
+    }
+
+    .summary-item .value {
+        color: #2d3748;
+        font-weight: 600;
+    }
+
+    .booking-summary .divider {
+        height: 1px;
+        background: #e2e8f0;
+        margin: 1rem 0;
+    }
+
+    .summary-item.total {
+        margin-bottom: 0;
+    }
+
+    .summary-item.total .label {
+        color: #1a202c;
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    .summary-item.total .value {
+        color: #3182ce;
+        font-size: 1.25rem;
+        font-weight: 800;
+    }
+
+    .pay-button {
+        width: 100%;
+        background: #3182ce;
+        color: white;
+        border: none;
+        padding: 1rem;
+        border-radius: 14px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(49, 130, 206, 0.3);
+    }
+
+    .pay-button:hover {
+        background: #2b6cb0;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(49, 130, 206, 0.4);
+    }
+
+    .pay-button:active {
+        transform: translateY(0);
+    }
+
+    .secure-badges {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 1.5rem;
+        color: #a0aec0;
+        font-size: 0.8rem;
+    }
+
+    .secure-badges i {
+        color: #48bb78;
+        margin-right: 4px;
+    }
+
+    .cancel-link {
+        text-align: center;
+        margin-top: 2rem;
+    }
+
+    .cancel-link a {
+        color: #a0aec0;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: color 0.2s;
+    }
+
+    .cancel-link a:hover {
+        color: #718096;
+    }
+</style>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    var options = {
+        "key": "{{ razorpay_key }}",
+        "amount": "{{ order.amount }}",
+        "currency": "INR",
+        "name": "Vehicle Rental",
+        "description": "Payment for {{ booking.vehicle.vehicle_name }}",
+        "order_id": "{{ order.id }}",
+        "prefill": {
+            "name": "{{ booking.user.name }}",
+            "email": "{{ booking.user.email }}",
+            "contact": "{{ booking.user.phone }}"
+        },
+        "theme": {
+            "color": "#3182ce"
+        },
+        "handler": function(response){
+            window.location.href = "/payment-success/?payment_id=" + response.razorpay_payment_id + "&order_id={{ order.id }}";
+        },
+        "modal": {
+            "ondismiss": function(){
+                console.log("Checkout closed");
+            }
+        }
+    };
+    
+    var rzp1 = new Razorpay(options);
+    
+    document.getElementById('pay-btn').onclick = function(e){
+        rzp1.open();
+        e.preventDefault();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+<h2>Payments</h2>
+
+<table class="table" border="1">
+<tr>
+<th>Booking</th>
+<th>User</th>
+<th>Amount</th>
+<th>Method</th>
+<th>Transaction ID</th>
+<th>Status</th>
+<th>Payment ID</th>
+<th>Date</th>
+</tr>
+
+{% for payment in payments %}
+<tr>
+<td>{{ payment.booking.id }}</td>
+<td>{{ payment.user.name }}</td>
+<td>₹{{ payment.amount }}</td>
+<td>{{ payment.payment_method }}</td>
+<td>{{ payment.transaction_id }}</td>
+<td>{{ payment.payment_status|title }}</td>
+<td>{{ payment.payment_id }}</td>
+<td>{{ payment.payment_date|date:"Y-m-d H:i" }}</td>
+</tr>
+{% empty %}
+<tr><td colspan="8">No payments found.</td></tr>
+{% endfor %}
+</table>
+
+
+
+
+{% endblock %}

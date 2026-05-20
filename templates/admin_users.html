@@ -1,0 +1,44 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <h2><i class="fa-solid fa-users"></i> Users Management</h2>
+    <p class="text-muted">View and manage all registered customers on the platform.</p>
+</div>
+
+<div class="dashboard-section">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email Address</th>
+                <th>Phone Number</th>
+                <th>Registration Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td><strong>{{ user.name }}</strong></td>
+                <td><i class="fa-solid fa-envelope" style="font-size: 0.8rem; color: var(--primary);"></i> {{ user.email }}</td>
+                <td><i class="fa-solid fa-phone" style="font-size: 0.8rem; color: var(--accent);"></i> {{ user.phone }}</td>
+                <td><span class="text-muted">{{ user.created_at|date:"d M Y"|default:"Recently" }}</span></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                    No users found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .dashboard-header { margin-bottom: 2rem; }
+    .dashboard-section { background: white; padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid #e2e8f0; }
+</style>
+
+{% endblock %}

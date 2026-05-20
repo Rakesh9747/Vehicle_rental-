@@ -1,0 +1,78 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <h2><i class="fa-solid fa-car"></i> Vehicles Management</h2>
+    <p class="text-muted">Approve or reject vehicle listings from owners.</p>
+</div>
+
+<div class="dashboard-section">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Vehicle Name</th>
+                <th>Brand</th>
+                <th>Owner</th>
+                <th>Price / Day</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for vehicle in vehicles %}
+            <tr>
+                <td><strong>{{ vehicle.vehicle_name }}</strong></td>
+                <td>{{ vehicle.brand }}</td>
+                <td>
+                    <div class="owner-info">
+                        <strong>{{ vehicle.owner.name }}</strong>
+                        <span class="text-muted" style="display:block; font-size: 0.8rem;">{{ vehicle.owner.email }}</span>
+                    </div>
+                </td>
+                <td><span style="font-weight: 600; color: var(--primary);">₹{{ vehicle.price_per_day }}</span></td>
+                <td>
+                    {% if vehicle.status == "pending" %}
+                        <span class="status-badge status-pending">Pending Approval</span>
+                    {% elif vehicle.status == "approved" or vehicle.status == "available" %}
+                        <span class="status-badge status-approved">Approved</span>
+                    {% elif vehicle.status == "rejected" %}
+                        <span class="status-badge status-rejected">Rejected</span>
+                    {% else %}
+                        <span class="status-badge">{{ vehicle.status|title }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if vehicle.status == "pending" %}
+                    <div style="display: flex; gap: 10px;">
+                        <a href="{% url 'approve_vehicle' vehicle.id %}" class="action-btn-small" style="background-color: var(--accent); text-decoration: none;">
+                            <i class="fa-solid fa-check"></i> Approve
+                        </a>
+                        <a href="{% url 'reject_vehicle' vehicle.id %}" class="action-btn-small" style="background-color: #ef4444; text-decoration: none;">
+                            <i class="fa-solid fa-xmark"></i> Reject
+                        </a>
+                    </div>
+                    {% else %}
+                        <span class="text-muted" style="font-size: 0.9rem;">No action needed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                    No vehicles found in the system.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .dashboard-header { margin-bottom: 2rem; }
+    .dashboard-section { background: white; padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid #e2e8f0; }
+    .action-btn-small { color: white; border: none; padding: 6px 14px; cursor: pointer; border-radius: 6px; font-size: 0.8rem; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px; }
+    .action-btn-small:hover { transform: translateY(-1px); filter: brightness(1.1); }
+</style>
+
+{% endblock %}

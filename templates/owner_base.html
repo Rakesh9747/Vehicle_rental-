@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Owner Dashboard - DriveEase</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <div class="admin-container">
+
+        <!-- Sidebar -->
+        <div class="sidebar" style="background: #1a1a2e;">
+            <h2><i class="fa-solid fa-car-side"></i> DriveEase</h2>
+            <ul>
+                <li><a href="/owner-dashboard/"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+                <li><a href="/my-vehicles/"><i class="fa-solid fa-car"></i> My Vehicles</a></li>
+                <li><a href="/owner_booking_history/"><i class="fa-solid fa-clipboard-list"></i> Booking Requests</a></li>
+                <li><a href="/add-vehicle/"><i class="fa-solid fa-plus-circle"></i> Add New Vehicle</a></li>
+                <li><a href="/owner-payout-settings/"><i class="fa-solid fa-credit-card"></i> Payout Settings</a></li>
+                <li><a href="/owner-help/"><i class="fa-solid fa-circle-question"></i> Help Center</a></li>
+                <li><a href="/"><i class="fa-solid fa-house"></i> Home Page</a></li>
+                <li><a href="/logout/" class="logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="admin-content">
+            {% if messages %}
+            <div class="messages-container" style="position: static; width: 100%; margin-bottom: 2rem;">
+                {% for message in messages %}
+                <div class="message" style="border-left-color: {% if message.tags == 'error' %}#ef4444{% else %}#10b981{% endif %};">
+                    <i class="fa-solid {% if message.tags == 'error' %}fa-circle-xmark{% else %}fa-circle-check{% endif %}" style="color: {% if message.tags == 'error' %}#ef4444{% else %}#10b981{% endif %};"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+        </div>
+
+    </div>
+
+</body>
+</html>

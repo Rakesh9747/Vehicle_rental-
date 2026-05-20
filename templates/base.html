@@ -1,0 +1,136 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Vehicle Rental</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Google Fonts: Outfit -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+</head>
+
+<body>
+
+<!-- Navbar -->
+
+<nav class="navbar">
+
+<div class="nav-brand">
+<a href="/">
+    <i class="fa-solid fa-car-side"></i>
+    <span>DriveEase</span>
+</a>
+</div>
+
+<div class="menu-toggle" id="mobile-menu" onclick="toggleMenu()">
+    <i class="fa-solid fa-bars"></i>
+</div>
+
+<ul class="nav-links" id="nav-links">
+
+{% if request.session.user_name %}
+
+<li class="user-dropdown">
+    <div class="user-trigger">
+        <i class="fa-solid fa-circle-user"></i>
+        <span>{{ request.session.user_name }}</span>
+        <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; opacity: 0.5; margin-left: 0.25rem;"></i>
+    </div>
+    <ul class="dropdown-menu">
+        <li><a href="{% url 'profile' %}"><i class="fa-solid fa-user-gear"></i> My Profile</a></li>
+        {% if request.session.role == "user" or request.session.role == "owner" %}
+        <li><a href="/my_bookings/"><i class="fa-solid fa-calendar-check"></i> My Bookings</a></li>
+        {% endif %}
+
+        {% if request.session.role == "owner" %}
+        <li><a href="/owner-dashboard/"><i class="fa-solid fa-gauge-high"></i> Owner Dashboard</a></li>
+        {% endif %}
+
+        {% if request.session.role == "user" %}
+        <li><a href="/become-owner/"><i class="fa-solid fa-handshake"></i> Become an Owner</a></li>
+        {% endif %}
+
+        {% if request.session.role == "admin" %}
+        <li><a href="/admin-dashboard/"><i class="fa-solid fa-user-shield"></i> Admin Dashboard</a></li>
+        {% endif %}
+        
+        <li class="divider"></li>
+        <li><a href="/logout/" class="logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+    </ul>
+</li>
+
+{% else %}
+
+<li><a href="/"><i class="fa-solid fa-house"></i> Home</a></li>
+{% if request.session.role != "owner" %}
+<li><a href="/become-owner/"><i class="fa-solid fa-handshake"></i> Become an Owner</a></li>
+{% endif %}
+<li><a href="/login/" class="login-btn">Login</a></li>
+<li><a href="/register/" class="register-btn">Register</a></li>
+
+{% endif %}
+
+</ul>
+
+</nav>
+
+<div class="container">
+
+{% if messages %}
+    <div style="margin-bottom: 20px;">
+        {% for message in messages %}
+            <div style="padding: 15px; border-radius: 6px; font-weight: bold; background-color: {% if message.tags == 'error' %}#f8d7da{% else %}#d4edda{% endif %}; color: {% if message.tags == 'error' %}#721c24{% else %}#155724{% endif %}; border: 1px solid {% if message.tags == 'error' %}#f5c6cb{% else %}#c3e6cb{% endif %}; margin-bottom: 10px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% block content %}
+
+{% endblock %}
+
+</div>
+
+<script>
+function toggleMenu() {
+    var menu = document.getElementById('nav-links');
+    var btn = document.getElementById('mobile-menu');
+    menu.classList.toggle('active');
+    if (menu.classList.contains('active')) {
+        btn.innerHTML = '✕';
+    } else {
+        btn.innerHTML = '☰';
+    }
+}
+
+// Mobile Dropdown Toggle
+document.addEventListener('DOMContentLoaded', function() {
+    const trigger = document.querySelector('.user-trigger');
+    const dropdown = document.querySelector('.dropdown-menu');
+    
+    if (trigger) {
+        trigger.addEventListener('click', function(e) {
+            if (window.innerWidth <= 768) {
+                e.preventDefault();
+                const isVisible = dropdown.style.display === 'block';
+                dropdown.style.display = isVisible ? 'none' : 'block';
+                
+                // Rotate chevron
+                const chevron = trigger.querySelector('.fa-chevron-down');
+                if (chevron) {
+                    chevron.style.transform = isVisible ? 'rotate(0deg)' : 'rotate(180deg)';
+                }
+            }
+        });
+    }
+});
+</script>
+
+</body>
+</html>

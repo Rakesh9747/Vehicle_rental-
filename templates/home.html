@@ -1,0 +1,676 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<div class="hero">
+    <div style="animation: fadeInUp 0.8s ease-out;">
+        <h1 class="gradient-text" style="background: linear-gradient(135deg, #fff 0%, #cbd5e1 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Premium Rides, Local Vibes</h1>
+        <p>Book the perfect vehicle from verified local owners within 10km.</p>
+    </div>
+    
+    <form method="GET" action="/" class="search-container glass-card">
+        <!-- Hidden Coordinate Fields -->
+        <input type="hidden" name="lat" id="search-lat" value="{{ request.GET.lat }}">
+        <input type="hidden" name="lng" id="search-lng" value="{{ request.GET.lng }}">
+
+        <input type="text" name="q" placeholder="What are you looking for? (e.g. BMW, Scooter)" value="{{ q }}" style="flex: 1.5;">
+        
+        <div style="position: relative; flex: 2;">
+            <input type="text" name="loc" id="search-loc" placeholder="Enter Pickup Address" value="{{ loc }}" required style="width: 100%; padding-right: 45px;">
+            <button type="button" onclick="locateUser('search')" id="locate-btn" title="Get my current location" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--primary); cursor: pointer; padding: 8px; font-size: 1.25rem;">
+                <i class="fa-solid fa-location-crosshairs"></i>
+            </button>
+        </div>
+
+        <div style="position: relative; flex: 1;">
+            <select name="type" style="width: 100%; height: 100%; padding: 0 15px; border: none; background: #f8fafc; color: #334155; font-weight: 600; cursor: pointer; border-radius: 0;">
+                <option value="all" {% if current_type == 'all' or not current_type %}selected{% endif %}>All Vehicles</option>
+                <option value="car" {% if current_type == 'car' %}selected{% endif %}>Cars</option>
+                <option value="bike" {% if current_type == 'bike' %}selected{% endif %}>Bikes</option>
+                <option value="scooty" {% if current_type == 'scooty' %}selected{% endif %}>Scooty</option>
+                <option value="other" {% if current_type == 'other' %}selected{% endif %}>Others</option>
+            </select>
+        </div>
+
+        <button type="submit" class="hover-lift" style="background: var(--text-main);">
+            <i class="fa-solid fa-location-arrow"></i>
+            Find Cars
+        </button>
+    </form>
+    <div id="location-error" style="color: #ff4444; font-size: 0.85rem; margin-top: 15px; display: none; background: rgba(0,0,0,0.5); width: fit-content; margin-left: auto; margin-right: auto; padding: 5px 15px; border-radius: 20px; backdrop-filter: blur(10px);"></div>
+
+    <script>
+        function locateUser(type) {
+            const errorDiv = document.getElementById('location-error');
+            errorDiv.style.display = 'none';
+
+            if (!navigator.geolocation) {
+                showError("Geolocation is not supported by your browser");
+                return;
+            }
+
+            const icon = document.querySelector('#locate-btn i');
+            icon.classList.add('fa-spin');
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    const latInput = document.getElementById(type === 'search' ? 'search-lat' : 'lat');
+                    const lngInput = document.getElementById(type === 'search' ? 'search-lng' : 'lng');
+                    const locInput = document.getElementById(type === 'search' ? 'search-loc' : 'location-input');
+
+                    latInput.value = lat;
+                    lngInput.value = lng;
+
+                    // Truly Free Reverse Geocoding with Nominatim (OSM)
+                    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`, {
+                        headers: { 'User-Agent': 'DriveEase-Rental-App' }
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        icon.classList.remove('fa-spin');
+                        if (data && data.display_name) {
+                            locInput.value = data.display_name;
+                        }
+                    })
+                    .catch(e => {
+                        icon.classList.remove('fa-spin');
+                        showError("OSM Detection Error. Please try typing manually.");
+                    });
+                },
+                (error) => {
+                    icon.classList.remove('fa-spin');
+                    let msg = "Location Error: " + error.message;
+                    if (error.code === 1) msg = "Permission denied. Please allow location access.";
+                    showError(msg);
+                }
+            );
+        }
+
+        function showError(msg) {
+            const errorDiv = document.getElementById('location-error');
+            errorDiv.innerText = msg;
+            errorDiv.style.display = 'block';
+            setTimeout(() => { errorDiv.style.display = 'none'; }, 8000);
+        }
+
+        // --- TRULY FREE AUTOCOMPLETE (Photon / OSM) ---
+        const searchInput = document.getElementById('search-loc');
+        let debounceTimer;
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value;
+            clearTimeout(debounceTimer);
+            
+            if (query.length < 3) return;
+
+            debounceTimer = setTimeout(() => {
+                fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=5`)
+                    .then(res => res.json())
+                    .then(data => {
+                        showSuggestions(data.features);
+                    });
+            }, 300);
+        });
+
+        function showSuggestions(features) {
+            let list = document.getElementById('autocomplete-list');
+            if (!list) {
+                list = document.createElement('div');
+                list.id = 'autocomplete-list';
+                list.className = 'autocomplete-items';
+                searchInput.parentNode.appendChild(list);
+            }
+            list.innerHTML = '';
+            
+            features.forEach(f => {
+                const item = document.createElement('div');
+                const name = f.properties.name + (f.properties.city ? `, ${f.properties.city}` : '');
+                item.innerHTML = `<strong>${name}</strong><br><small>${f.properties.country || ''}</small>`;
+                item.addEventListener('click', () => {
+                    searchInput.value = name;
+                    document.getElementById('search-lat').value = f.geometry.coordinates[1];
+                    document.getElementById('search-lng').value = f.geometry.coordinates[0];
+                    list.innerHTML = '';
+                });
+                list.appendChild(item);
+            });
+        }
+
+        document.addEventListener('click', (e) => {
+            const list = document.getElementById('autocomplete-list');
+            if (list && e.target !== searchInput) list.innerHTML = '';
+        });
+    </script>
+
+    <style>
+        .autocomplete-items {
+            position: absolute;
+            border: 1px solid #ddd;
+            z-index: 10002;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 0 0 12px 12px;
+            overflow: hidden;
+            text-align: left;
+        }
+        .autocomplete-items div {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            transition: background 0.2s;
+        }
+        .autocomplete-items div:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Modal Styles */
+        .location-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .location-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .location-modal {
+            background: white;
+            width: 90%;
+            max-width: 550px;
+            padding: 3rem;
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            transform: translateY(30px);
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .location-modal-overlay.active .location-modal {
+            transform: translateY(0);
+        }
+
+        .modal-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-glow);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1.5rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .modal-desc {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .modal-search-box {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 1.25rem 3.5rem 1.25rem 1.5rem !important;
+            border-radius: 1rem !important;
+            border: 2px solid #e2e8f0 !important;
+            font-size: 1.1rem !important;
+            font-weight: 500 !important;
+            transition: all 0.2s !important;
+        }
+
+        .modal-input:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px var(--primary-glow) !important;
+        }
+
+        .modal-locate-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .modal-locate-btn:hover {
+            background: var(--primary-glow);
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .btn-confirm {
+            background: var(--text-main);
+            color: white;
+            padding: 1.25rem;
+            border-radius: 1rem;
+            font-weight: 800;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-skip {
+            background: #f1f5f9;
+            color: #64748b;
+            padding: 1rem;
+            border-radius: 1rem;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-skip:hover {
+            background: #e2e8f0;
+            color: #334155;
+        }
+    </style>
+</div>
+
+<!-- Location Modal Overlay -->
+<div class="location-modal-overlay" id="location-modal">
+    <div class="location-modal">
+        <div class="modal-icon">
+            <i class="fa-solid fa-location-dot"></i>
+        </div>
+        <h3 class="modal-title">Where are you?</h3>
+        <p class="modal-desc">Tell us your location to find the perfect ride nearby.</p>
+        
+        <form method="GET" action="/" class="modal-search-box">
+             <input type="hidden" name="lat" id="modal-lat">
+             <input type="hidden" name="lng" id="modal-lng">
+             
+             <div style="position: relative;">
+                <input type="text" name="loc" id="modal-loc" class="modal-input" placeholder="Enter your city or area..." autocomplete="off" required>
+                <button type="button" onclick="locateUser('modal')" class="modal-locate-btn" title="Use GPS">
+                    <i class="fa-solid fa-location-crosshairs"></i>
+                </button>
+             </div>
+
+             <div class="modal-actions" style="margin-top: 2rem;">
+                <button type="submit" class="btn-confirm">
+                    <span>FIND VEHICLES</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <button type="button" onclick="closeLocationModal()" class="btn-skip">
+                    I'LL BROWSE ALL VEHICLES FIRST
+                </button>
+             </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openLocationModal() {
+        const modal = document.getElementById('location-modal');
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLocationModal() {
+        const modal = document.getElementById('location-modal');
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+        sessionStorage.setItem('locationPromptShown', 'true');
+    }
+
+    // Check if modal should be shown
+    window.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const locParam = urlParams.get('loc');
+        const searchPerformed = {{ search_performed|yesno:"true,false" }};
+        const promptShown = sessionStorage.getItem('locationPromptShown');
+
+        if (!searchPerformed && !locParam && !promptShown) {
+            setTimeout(openLocationModal, 1500); // Wait 1.5s for entrance
+        }
+    });
+
+    // Reuse and Extend Locate logic for modal
+    const originalLocateUser = locateUser;
+    window.locateUser = function(type) {
+        if (type === 'modal') {
+             const icon = document.querySelector('.modal-locate-btn i');
+             icon.classList.add('fa-spin');
+             
+             navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    document.getElementById('modal-lat').value = lat;
+                    document.getElementById('modal-lng').value = lng;
+
+                    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`, {
+                        headers: { 'User-Agent': 'DriveEase-Rental-App' }
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        icon.classList.remove('fa-spin');
+                        if (data && data.display_name) {
+                            document.getElementById('modal-loc').value = data.display_name;
+                        }
+                    })
+                    .catch(() => icon.classList.remove('fa-spin'));
+                },
+                () => icon.classList.remove('fa-spin')
+             );
+        } else {
+            originalLocateUser(type);
+        }
+    };
+
+    // Modal Autocomplete
+    const modalInput = document.getElementById('modal-loc');
+    let modalDebounce;
+    modalInput.addEventListener('input', function() {
+        const query = this.value;
+        clearTimeout(modalDebounce);
+        if (query.length < 3) return;
+        modalDebounce = setTimeout(() => {
+            fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=5`)
+                .then(res => res.json())
+                .then(data => showModalSuggestions(data.features));
+        }, 300);
+    });
+
+    function showModalSuggestions(features) {
+        let list = document.getElementById('modal-autocomplete-list') || document.createElement('div');
+        list.id = 'modal-autocomplete-list';
+        list.className = 'autocomplete-items';
+        modalInput.parentNode.appendChild(list);
+        list.innerHTML = '';
+        features.forEach(f => {
+            const item = document.createElement('div');
+            const name = f.properties.name + (f.properties.city ? `, ${f.properties.city}` : '');
+            item.innerHTML = `<strong>${name}</strong><br><small>${f.properties.country || ''}</small>`;
+            item.addEventListener('click', () => {
+                modalInput.value = name;
+                document.getElementById('modal-lat').value = f.geometry.coordinates[1];
+                document.getElementById('modal-lng').value = f.geometry.coordinates[0];
+                list.innerHTML = '';
+            });
+            list.appendChild(item);
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        const list = document.getElementById('modal-autocomplete-list');
+        if (list && e.target !== modalInput) list.innerHTML = '';
+    });
+</script>
+
+<!-- Vehicle List Section -->
+<div class="container" style="margin-top: 2rem; min-height: 400px;">
+    
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem;">
+            <div>
+                <h2 style="margin: 0; border: none;">
+                    {% if search_performed %}
+                        <i class="fa-solid fa-car-side" style="color: var(--primary);"></i>
+                        Available in This Area
+                    {% else %}
+                        <i class="fa-solid fa-fire-flame-curved" style="color: #f97316;"></i>
+                        Featured Vehicles
+                    {% endif %}
+                </h2>
+                {% if search_performed %}
+                    <p class="text-muted"><i class="fa-solid fa-location-dot"></i> Near {{ loc }}</p>
+                    {% if geo_failed %}
+                        <p style="color: #f59e0b; font-size: 0.85rem; font-weight: 500; margin-top: 0.25rem;">
+                            <i class="fa-solid fa-circle-exclamation"></i> Could not pinpoint exact coordinates. Showing all available matches.
+                        </p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">Discover top-rated cars and bikes near you.</p>
+                {% endif %}
+            </div>
+            {% if search_performed %}
+                <a href="/" class="text-muted" style="text-decoration: none; font-weight: 600; font-size: 0.9rem; padding: 0.5rem 1rem; border-radius: 2rem; background: #f1f5f9;">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Search
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="vehicle-grid">
+            {% if search_performed %}
+                {% if nearby_vehicles %}
+                    <div style="grid-column: 1 / -1; margin: 2rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--primary); display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fa-solid fa-location-dot" style="color: var(--primary);"></i>
+                        <h3 style="margin: 0; font-size: 1.2rem; color: var(--text-main);">Nearby Vehicles (Within 10km)</h3>
+                    </div>
+                    {% for vehicle in nearby_vehicles %}
+                        {% include "vehicle_card_partial.html" %}
+                    {% endfor %}
+                {% endif %}
+
+                {% if other_vehicles %}
+                    <div style="grid-column: 1 / -1; margin: 3rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #cbd5e1; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fa-solid fa-route" style="color: #64748b;"></i>
+                        <h3 style="margin: 0; font-size: 1.2rem; color: #64748b;">Further Away</h3>
+                    </div>
+                    {% for vehicle in other_vehicles %}
+                        {% include "vehicle_card_partial.html" %}
+                    {% endfor %}
+                {% endif %}
+
+                {% if not nearby_vehicles and not other_vehicles and not vehicles %}
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 5rem; background: white; border-radius: var(--radius-lg); border: 2px dashed #e2e8f0;">
+                        <i class="fa-solid fa-face-frown" style="font-size: 4rem; color: #cbd5e1; margin-bottom: 1.5rem;"></i>
+                        <h3 style="font-size: 1.5rem; color: var(--text-main);">No vehicles found</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">Try a broader search or reset your filters.</p>
+                        <a href="/" class="book-btn-modern" style="width: auto; display: inline-flex; padding: 0.8rem 2rem;">Show All Vehicles</a>
+                    </div>
+                {% endif %}
+            {% else %}
+                {% for vehicle in vehicles %}
+                    {% include "vehicle_card_partial.html" %}
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <style>
+            .further-badge {
+                background: #64748b !important;
+                opacity: 0.9;
+            }
+>
+
+        <style>
+            .price-overlay {
+                position: absolute;
+                bottom: 1rem;
+                left: 1rem;
+                background: rgba(15, 23, 42, 0.85);
+                backdrop-filter: blur(8px);
+                color: white;
+                padding: 0.6rem 1.2rem;
+                border-radius: var(--radius-md);
+                font-weight: 800;
+                display: flex;
+                align-items: baseline;
+                gap: 2px;
+                box-shadow: var(--shadow-md);
+            }
+            .price-overlay .currency { font-size: 0.8rem; opacity: 0.8; }
+            .price-overlay .amount { font-size: 1.4rem; letter-spacing: -0.5px; }
+            .price-overlay .period { font-size: 0.8rem; opacity: 0.7; }
+
+            .card-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 0.5rem;
+            }
+
+            .brand-text {
+                color: var(--text-muted);
+                font-size: 0.95rem;
+                margin-bottom: 1.5rem;
+                font-weight: 500;
+            }
+
+            .vehicle-specs {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.5rem;
+                margin-bottom: 1.5rem;
+                padding: 1rem 0;
+                border-top: 1px solid #f1f5f9;
+                border-bottom: 1px solid #f1f5f9;
+            }
+
+            .spec-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.35rem;
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                font-weight: 700;
+            }
+
+            .spec-item i {
+                color: var(--primary);
+                font-size: 1.1rem;
+            }
+
+            .distance-badge {
+                position: absolute;
+                top: 1rem;
+                left: 1rem;
+                background: var(--primary);
+                color: white;
+                padding: 0.4rem 0.8rem;
+                border-radius: 2rem;
+                font-size: 0.75rem;
+                font-weight: 800;
+                display: flex;
+                align-items: center;
+                gap: 0.4rem;
+                box-shadow: var(--shadow-md);
+                z-index: 10;
+                animation: slideInLeft 0.5s ease;
+            }
+
+            @keyframes slideInLeft {
+                from { transform: translateX(-20px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+
+            .book-btn-modern {
+                background: #1e293b;
+                color: white;
+                border: none;
+                padding: 1.1rem;
+                border-radius: var(--radius-md);
+                font-weight: 800;
+                font-size: 0.9rem;
+                letter-spacing: 0.05em;
+                width: 100%;
+                cursor: pointer;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 0.75rem;
+            }
+        </style>
+
+        <!-- Become Owner CTA -->
+        {% if request.session.role == 'user' or not request.session.user_id %}
+        <section class="become-owner-cta" style="margin-top: 5rem; padding: 4rem 2rem; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-radius: var(--radius-lg); color: white; display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; box-shadow: var(--shadow-lg); animation: fadeInUp 0.8s ease-out;">
+            <div style="flex: 1; min-width: 300px;">
+                <h2 style="color: white; margin-bottom: 1rem; font-size: 2.2rem; border: none; text-align: left;">Have a Vehicle to Rent?</h2>
+                <p style="color: #94a3b8; font-size: 1.1rem; margin-bottom: 0;">Join our community of owners and start earning money today. It's fast, secure, and easy to list your car, bike, or scooter.</p>
+            </div>
+            <div style="flex-shrink: 0;">
+                <a href="/become-owner/" class="book-btn-modern" style="padding: 1.25rem 2.5rem; font-size: 1.1rem; background: var(--primary); border: none; white-space: nowrap; text-decoration: none;">
+                    <i class="fa-solid fa-handshake"></i>
+                    Partner With Us
+                </a>
+            </div>
+        </section>
+        {% endif %}
+
+</div>
+
+<!-- Footer -->
+<footer class="footer" style="margin-top: 5rem; border-top: 1px solid #e2e8f0; background: white; color: var(--text-main);">
+    <div class="footer-content">
+        <div class="footer-logo">
+            <i class="fa-solid fa-car-side"></i>
+            DriveEase
+        </div>
+        <div class="footer-links">
+            <a href="/">Home</a>
+            <a href="/login/">Login</a>
+            <a href="/register/">Register</a>
+            <a href="/become-owner/">Host with Us</a>
+        </div>
+        <p class="text-muted">© 2026 DriveEase Vehicle Rental. Precision Location Enabled.</p>
+    </div>
+</footer>
+
+{% endblock %}

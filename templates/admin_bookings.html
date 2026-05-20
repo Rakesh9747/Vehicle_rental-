@@ -1,0 +1,70 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <h2><i class="fa-solid fa-calendar-check" style="color: var(--primary);"></i> All Bookings</h2>
+    <p class="text-muted">Track all vehicle rental reservations across the platform.</p>
+</div>
+
+<div class="dashboard-section">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Renter (User)</th>
+                <th>Vehicle</th>
+                <th>Trip Dates</th>
+                <th>Total Paid</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in bookings %}
+            <tr>
+                <td>
+                    <div class="user-info">
+                        <strong>{{ booking.user.name }}</strong>
+                        <span class="text-muted" style="display:block; font-size: 0.8rem;">{{ booking.user.email }}</span>
+                    </div>
+                </td>
+                <td>
+                    <div class="vehicle-info-mini">
+                        <strong>{{ booking.vehicle.vehicle_name }}</strong>
+                        <span class="text-muted" style="display:block; font-size: 0.8rem;">{{ booking.vehicle.brand }}</span>
+                    </div>
+                </td>
+                <td>
+                    <div class="dates">
+                        <span style="font-weight: 600;">{{ booking.start_date|date:"d M Y" }}</span>
+                        <i class="fa-solid fa-arrow-right" style="font-size: 0.7rem; margin: 0 5px; opacity: 0.5;"></i>
+                        <span style="font-weight: 600;">{{ booking.end_date|date:"d M Y" }}</span>
+                    </div>
+                </td>
+                <td><span style="font-weight: 700; color: var(--accent);">₹{{ booking.total_amount }}</span></td>
+                <td>
+                    <span class="status-badge 
+                        {% if booking.status == 'pending' %}status-pending
+                        {% elif booking.status == 'cancelled' %}status-cancelled
+                        {% elif booking.status == 'completed' %}status-completed
+                        {% else %}status-approved{% endif %}">
+                        {{ booking.status|title }}
+                    </span>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                    No bookings found in the system.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .dashboard-header { margin-bottom: 2rem; }
+    .dashboard-section { background: white; padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid #e2e8f0; }
+</style>
+
+{% endblock %}

@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="details-container">
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumb">
+        <a href="/">Home</a> / 
+        <a href="/?type={{ vehicle.vehicle_type }}">{{ vehicle.get_vehicle_type_display }}</a> / 
+        <span>{{ vehicle.vehicle_name }}</span>
+    </nav>
+
+    <div class="details-grid">
+        <!-- Left Column: Gallery -->
+        <div class="gallery-section">
+            <div class="main-image-wrapper glass-card">
+                {% if vehicle.image %}
+                    <img src="{{ vehicle.image.url }}" alt="{{ vehicle.vehicle_name }}" id="main-vehicle-image">
+                {% else %}
+                    <img src="/static/images/vehicle_placeholder.png" alt="Placeholder">
+                {% endif %}
+                
+                <div class="price-tag">
+                    <span class="currency">₹</span>
+                    <span class="amount">{{ vehicle.price_per_day }}</span>
+                    <span class="period">/ day</span>
+                </div>
+            </div>
+
+            {% if images %}
+            <div class="thumbnail-grid">
+                {% if vehicle.image %}
+                <div class="thumb-wrapper active" onclick="changeImage('{{ vehicle.image.url }}', this)">
+                    <img src="{{ vehicle.image.url }}" alt="Main">
+                </div>
+                {% endif %}
+                {% for img in images %}
+                <div class="thumb-wrapper" onclick="changeImage('{{ img.image.url }}', this)">
+                    <img src="{{ img.image.url }}" alt="Gallery Image">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column: Info & Actions -->
+        <div class="info-section">
+            <div class="badge-row">
+                <span class="category-badge">{{ vehicle.get_vehicle_type_display|upper }}</span>
+                {% if avg_rating %}
+                <span class="rating-badge">
+                    <i class="fa-solid fa-star"></i> {{ avg_rating }}
+                </span>
+                {% endif %}
+            </div>
+
+            <h1 class="vehicle-title">{{ vehicle.vehicle_name }}</h1>
+            <p class="brand-subtitle"><i class="fa-solid fa-industry"></i> {{ vehicle.brand }}</p>
+
+            <div class="specs-box glass-card">
+                <div class="spec-tile">
+                    <i class="fa-solid fa-gears"></i>
+                    <div class="spec-label">Engine</div>
+                    <div class="spec-val">{{ vehicle.engine_cc }} CC</div>
+                </div>
+                <div class="spec-tile">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <div class="spec-label">Year</div>
+                    <div class="spec-val">{{ vehicle.year_purchased }}</div>
+                </div>
+                <div class="spec-tile">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <div class="spec-label">Delivery</div>
+                    <div class="spec-val">{{ vehicle.max_delivery_range }} KM</div>
+                </div>
+            </div>
+
+            <div class="location-card">
+                <i class="fa-solid fa-location-dot"></i>
+                <div class="loc-info">
+                    <div class="loc-label">Pickup Location</div>
+                    <div class="loc-val">{{ vehicle.location }}</div>
+                </div>
+            </div>
+
+            <div class="action-card">
+                <div class="total-price-preview">
+                    <span class="label">Daily Total</span>
+                    <span class="price">₹{{ vehicle.price_per_day }}</span>
+                </div>
+                <a href="/book_vehicle/{{ vehicle.id }}/" class="proceed-btn">
+                    <span>PROCEED TO BOOKING</span>
+                    <i class="fa-solid fa-calendar-days"></i>
+                </a>
+                <p class="secure-note"><i class="fa-solid fa-shield-halved"></i> Verified owner and secure payments</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="reviews-section glass-card">
+        <div class="reviews-header">
+            <h3><i class="fa-solid fa-comments"></i> Ratings & Reviews</h3>
+            {% if avg_rating %}
+            <div class="avg-score">
+                <span class="big-num">{{ avg_rating }}</span>
+                <div class="small-stars">
+                    {% for i in stars %}
+                        <i class="fa-{% if i <= avg_rating %}solid{% else %}regular{% endif %} fa-star"></i>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="reviews-list">
+            {% for review in reviews %}
+            <div class="review-item">
+                <div class="review-meta">
+                    <div class="user-avatar">{{ review.user.username|make_list|first|upper }}</div>
+                    <div class="user-info">
+                        <strong>{{ review.user.username }}</strong>
+                        <div class="user-stars">
+                            {% for i in stars %}
+                                <i class="fa-{% if i <= review.rating %}solid{% else %}regular{% endif %} fa-star"></i>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="review-content">
+                    {{ review.comment }}
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-reviews">
+                <i class="fa-solid fa-face-meh"></i>
+                <p>No reviews yet for this vehicle. Be the first to book and rate it!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .details-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+    .breadcrumb { margin-bottom: 2rem; color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
+    .breadcrumb a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .breadcrumb a:hover { color: var(--primary); }
+
+    .details-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; margin-bottom: 4rem; }
+
+    /* Gallery */
+    .main-image-wrapper { position: relative; border-radius: 2rem; overflow: hidden; height: 500px; }
+    .main-image-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+    .price-tag { position: absolute; top: 1.5rem; right: 1.5rem; background: var(--text-main); color: white; padding: 1rem 1.5rem; border-radius: 1.2rem; display: flex; align-items: baseline; gap: 0.3rem; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+    .price-tag .amount { font-size: 1.8rem; font-weight: 800; }
+    .price-tag .period { font-size: 0.8rem; opacity: 0.7; }
+
+    .thumbnail-grid { display: flex; gap: 1rem; margin-top: 1.5rem; overflow-x: auto; padding-bottom: 0.5rem; }
+    .thumb-wrapper { width: 100px; height: 100px; border-radius: 1rem; overflow: hidden; cursor: pointer; border: 3px solid transparent; transition: all 0.2s; flex-shrink: 0; }
+    .thumb-wrapper.active { border-color: var(--primary); transform: scale(0.95); }
+    .thumb-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Info Column */
+    .badge-row { display: flex; gap: 1rem; margin-bottom: 1rem; }
+    .category-badge { background: var(--primary-glow); color: var(--primary); padding: 0.4rem 1rem; border-radius: 2rem; font-size: 0.8rem; font-weight: 800; }
+    .rating-badge { background: #fef3c7; color: #d97706; padding: 0.4rem 1rem; border-radius: 2rem; font-size: 0.8rem; font-weight: 800; display: flex; align-items: center; gap: 0.4rem; }
+
+    .vehicle-title { font-size: 3rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.03em; color: var(--text-main); }
+    .brand-subtitle { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 2.5rem; }
+
+    .specs-box { display: grid; grid-template-columns: repeat(3, 1fr); padding: 2rem; border-radius: 1.5rem; margin-bottom: 2rem; }
+    .spec-tile { text-align: center; border-right: 1px solid #e2e8f0; }
+    .spec-tile:last-child { border-right: none; }
+    .spec-tile i { font-size: 1.5rem; color: var(--primary); margin-bottom: 0.75rem; }
+    .spec-label { color: var(--text-muted); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+    .spec-val { font-size: 1.1rem; font-weight: 800; color: var(--text-main); }
+
+    .location-card { display: flex; align-items: center; gap: 1.5rem; padding: 1.5rem 2rem; background: #f8fafc; border-radius: 1.5rem; margin-bottom: 2rem; border: 1px solid #e2e8f0; }
+    .location-card i { font-size: 1.8rem; color: var(--primary); }
+    .loc-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+    .loc-val { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+
+    .action-card { background: white; border: 1px solid #e2e8f0; padding: 2.5rem; border-radius: 2rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05); text-align: center; }
+    .total-price-preview { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed #e2e8f0; }
+    .total-price-preview .label { font-weight: 700; color: var(--text-muted); }
+    .total-price-preview .price { font-size: 1.8rem; font-weight: 800; color: var(--text-main); }
+
+    .proceed-btn { display: flex; align-items: center; justify-content: center; gap: 1rem; background: var(--text-main); color: white; padding: 1.5rem; border-radius: 1.2rem; text-decoration: none; font-weight: 800; font-size: 1.1rem; transition: all 0.3s; margin-bottom: 1rem; }
+    .proceed-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(15, 23, 42, 0.2); }
+    .secure-note { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
+
+    /* Reviews */
+    .reviews-section { padding: 3rem; border-radius: 2rem; }
+    .reviews-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem; }
+    .reviews-header h3 { font-size: 1.8rem; font-weight: 800; margin: 0; }
+    
+    .avg-score { display: flex; align-items: center; gap: 1.5rem; }
+    .avg-score .big-num { font-size: 3rem; font-weight: 800; color: var(--text-main); }
+    .small-stars { color: #f59e0b; font-size: 1.2rem; }
+
+    .reviews-list { display: flex; flex-direction: column; gap: 2rem; }
+    .review-item { padding: 2rem; background: #f8fafc; border-radius: 1.5rem; border: 1px solid #f1f5f9; }
+    .review-meta { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1rem; }
+    .user-avatar { width: 50px; height: 50px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; }
+    .user-info strong { display: block; font-size: 1.1rem; color: var(--text-main); }
+    .user-stars { color: #f59e0b; font-size: 0.8rem; margin-top: 0.25rem; }
+    .review-content { color: #475569; line-height: 1.6; font-size: 1.05rem; }
+
+    .empty-reviews { text-align: center; padding: 4rem 0; color: var(--text-muted); }
+    .empty-reviews i { font-size: 4rem; margin-bottom: 1rem; opacity: 0.3; }
+
+    @media (max-width: 968px) {
+        .details-grid { grid-template-columns: 1fr; }
+        .main-image-wrapper { height: 350px; }
+        .vehicle-title { font-size: 2.2rem; }
+    }
+</style>
+
+<script>
+function changeImage(url, thumb) {
+    document.getElementById('main-vehicle-image').src = url;
+    document.querySelectorAll('.thumb-wrapper').forEach(t => t.classList.remove('active'));
+    thumb.classList.add('active');
+}
+</script>
+{% endblock %}

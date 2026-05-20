@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- HERO SECTION with Native Application -->
+<section class="host-hero" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1449965231354-2e4d1157adfb?w=1600&q=80'); background-size: cover; background-position: center; padding: 100px 5%; color: white; border-radius: var(--radius-lg); text-align: center; margin-bottom: 4rem;">
+
+<div class="hero-content">
+    <h1 style="font-size: 3.5rem; font-weight: 800; margin-bottom: 1rem;">Earn Money With Your Vehicle</h1>
+    <p style="font-size: 1.25rem; opacity: 0.9; max-width: 600px; margin: 0 auto 2.5rem;">Join India's fastest growing vehicle sharing community and start earning daily.</p>
+
+    {% if request.session.user_id %}
+        {% if request.session.role == 'owner' %}
+            <div class="already-owner" style="background: rgba(16, 185, 129, 0.2); padding: 1rem 2rem; border-radius: var(--radius-md); display: inline-block; border: 1px solid var(--accent);">
+                <i class="fa-solid fa-circle-check"></i> You are already a Vehicle Owner! 
+                <a href="/owner-dashboard/" style="color: white; font-weight: 700; margin-left: 10px;">Go to Dashboard &rarr;</a>
+            </div>
+        {% else %}
+            <form method="POST" action="/become-owner/">
+                {% csrf_token %}
+                <button type="submit" class="register-btn" style="padding: 1.25rem 3rem; font-size: 1.1rem; border-radius: 50px; cursor: pointer;">
+                    <i class="fa-solid fa-handshake"></i> Send Ownership Request
+                </button>
+                <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.8;">Admin will review your profile and upgrade your account.</p>
+            </form>
+        {% endif %}
+    {% else %}
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="/register/?role=owner" class="register-btn" style="padding: 1.25rem 3rem; font-size: 1.1rem; border-radius: 50px;">Apply as Partner</a>
+            <a href="/login/" class="login-btn" style="padding: 1.25rem 3rem; font-size: 1.1rem; border-radius: 50px; background: white; border: none;">Login to Apply</a>
+        </div>
+    {% endif %}
+</div>
+
+</section>
+
+<!-- HOW IT WORKS (Modernized) -->
+<section class="host-steps" style="margin-bottom: 5rem;">
+    <h2 style="text-align: center; margin-bottom: 3rem;">How Hosting Works</h2>
+    <div class="steps-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem;">
+        <div class="step-card" style="text-align: center; padding: 2rem; background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);">
+            <div style="width: 50px; height: 50px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-weight: 800;">1</div>
+            <h3>Apply</h3>
+            <p class="text-muted">Register and request to become an owner.</p>
+        </div>
+        <div class="step-card" style="text-align: center; padding: 2rem; background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);">
+            <div style="width: 50px; height: 50px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-weight: 800;">2</div>
+            <h3>List Vehicle</h3>
+            <p class="text-muted">Upload vehicle details and legal documents.</p>
+        </div>
+        <div class="step-card" style="text-align: center; padding: 2rem; background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);">
+            <div style="width: 50px; height: 50px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-weight: 800;">3</div>
+            <h3>Approve</h3>
+            <p class="text-muted">Our team reviews and approves your listing.</p>
+        </div>
+        <div class="step-card" style="text-align: center; padding: 2rem; background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);">
+            <div style="width: 50px; height: 50px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-weight: 800;">4</div>
+            <h3>Earn</h3>
+            <p class="text-muted">Accept bookings and receive payouts.</p>
+        </div>
+    </div>
+</section>
+
+<!-- BENEFITS SECTION (Modernized) -->
+<section class="host-benefits" style="background: #f1f5f9; padding: 5rem 5%; border-radius: var(--radius-lg); margin-bottom: 5rem;">
+    <h2 style="text-align: center; margin-bottom: 3rem;">Why Host With DriveEase?</h2>
+    <div class="benefits-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+        <div class="benefit-card" style="background: white; padding: 2.5rem; border-radius: var(--radius-lg); transition: transform 0.3s;">
+            <i class="fa-solid fa-money-bill-trend-up" style="color: var(--accent); font-size: 2.5rem; margin-bottom: 1.5rem;"></i>
+            <h3>High Earnings</h3>
+            <p class="text-muted">Earn competitive rates with low commissions on every trip.</p>
+        </div>
+        <div class="benefit-card" style="background: white; padding: 2.5rem; border-radius: var(--radius-lg); transition: transform 0.3s;">
+            <i class="fa-solid fa-shield-halved" style="color: #3b82f6; font-size: 2.5rem; margin-bottom: 1.5rem;"></i>
+            <h3>Verified Renters</h3>
+            <p class="text-muted">Every user is identity-verified before they can book your vehicle.</p>
+        </div>
+        <div class="benefit-card" style="background: white; padding: 2.5rem; border-radius: var(--radius-lg); transition: transform 0.3s;">
+            <i class="fa-solid fa-bolt" style="color: #f59e0b; font-size: 2.5rem; margin-bottom: 1.5rem;"></i>
+            <h3>Smart Dashboard</h3>
+            <p class="text-muted">Manage listings, view revenue, and request payouts in one click.</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

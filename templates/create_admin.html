@@ -1,0 +1,29 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+
+<h2>Create Admin</h2>
+
+
+{% if error %}
+<div class="error-message" style="color: #d9534f; background: #f2dede; padding: 10px; border-radius: 4px; margin-bottom: 20px; border: 1px solid #ebccd1;">
+    {{ error }}
+</div>
+{% endif %}
+
+<form method="POST">
+{% csrf_token %}
+
+<input type="text" name="name" placeholder="Admin Name" required>
+
+<input type="email" name="email" placeholder="Email" required>
+
+<input type="text" name="phone" placeholder="Phone" required>
+
+<input type="password" name="password" placeholder="Password" required>
+
+<button type="submit">Create Admin</button>
+
+</form>
+
+{% endblock %}

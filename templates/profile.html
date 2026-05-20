@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="profile-dashboard">
+    <div class="profile-grid">
+        <!-- Sidebar / Summary -->
+        <div class="profile-side">
+            <div class="glass-card user-header">
+                <div class="user-avatar-large">
+                    {{ user.name|make_list|first|upper }}
+                </div>
+                <h2 class="user-fullname">{{ user.name }}</h2>
+                <span class="role-badge pulse">{{ user.get_role_display|upper }}</span>
+                <p class="user-email-muted">{{ user.email }}</p>
+                <div class="divider"></div>
+                <div class="stats-mini">
+                    {% if user.role == 'user' %}
+                    <div class="mini-stat">
+                        <span class="val">{{ stats.bookings_count }}</span>
+                        <span class="lbl">Total Trips</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="val">{{ stats.active_bookings }}</span>
+                        <span class="lbl">Ongoing</span>
+                    </div>
+                    {% elif user.role == 'owner' %}
+                    <div class="mini-stat">
+                        <span class="val">{{ stats.vehicles_count }}</span>
+                        <span class="lbl">Vehicles</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="val">{{ stats.total_bookings }}</span>
+                        <span class="lbl">Bookings</span>
+                    </div>
+                    {% elif user.role == 'admin' %}
+                    <div class="mini-stat">
+                        <span class="val">{{ stats.total_users }}</span>
+                        <span class="lbl">Total Users</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="val">{{ stats.pending_vehicles }}</span>
+                        <span class="lbl">Pending</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <nav class="profile-nav glass-card">
+                <a href="{% url 'profile' %}" class="nav-item active">
+                    <i class="fa-solid fa-user-gear"></i> Account Settings
+                </a>
+                {% if user.role == 'owner' %}
+                <a href="{% url 'owner_dashboard' %}" class="nav-item">
+                    <i class="fa-solid fa-gauge"></i> My Dashboard
+                </a>
+                <a href="{% url 'owner_payout_settings' %}" class="nav-item">
+                    <i class="fa-solid fa-credit-card"></i> Payout Info
+                </a>
+                <a href="/my_bookings/" class="nav-item">
+                    <i class="fa-solid fa-clock-rotate-left"></i> My Bookings
+                </a>
+                <a href="/become-owner/" class="nav-item">
+                    <i class="fa-solid fa-handshake"></i> Become an Owner
+                </a>
+                {% endif %}
+                <a href="{% url 'logout' %}" class="nav-item logout-nav">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="profile-main">
+            <div class="glass-card content-card">
+                <div class="card-title">
+                    <h3><i class="fa-solid fa-id-card"></i> Personal Information</h3>
+                    <p>Update your name and primary contact number.</p>
+                </div>
+
+                <form method="POST" class="profile-form modern-form">
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-user"></i>
+                                <input type="text" name="name" value="{{ user.name }}" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-phone"></i>
+                                <input type="text" name="phone" value="{{ user.phone }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group disabled">
+                        <label>Email Address (Can't be changed)</label>
+                        <div class="input-wrapper readonly">
+                            <i class="fa-solid fa-envelope"></i>
+                            <input type="email" value="{{ user.email }}" disabled>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="save-btn hover-lift">
+                            <span>Save Changes</span>
+                            <i class="fa-solid fa-check-circle"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            {% if user.role == 'owner' %}
+            <div class="glass-card content-card info-notice">
+                <div class="notice-icon">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+                <div class="notice-text">
+                    <h4>Owner Account Status</h4>
+                    <p>You can manage payout settings and view detailed analytics in your <a href="{% url 'owner_dashboard' %}">Owner Dashboard</a>.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-dashboard { max-width: 1200px; margin: 3rem auto; padding: 0 1rem; animation: fadeIn 0.8s ease-out; }
+    .profile-grid { display: grid; grid-template-columns: 320px 1fr; gap: 2rem; }
+
+    /* Side Column */
+    .user-header { padding: 3rem 2rem; text-align: center; margin-bottom: 2rem; border-radius: 2rem; }
+    .user-avatar-large { width: 100px; height: 100px; background: linear-gradient(135deg, var(--primary) 0%, #a855f7 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 800; margin: 0 auto 1.5rem; box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3); }
+    .user-fullname { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--text-main); }
+    .role-badge { display: inline-block; padding: 0.4rem 1.25rem; background: var(--primary-glow); color: var(--primary); border-radius: 2rem; font-size: 0.75rem; font-weight: 800; margin-bottom: 1rem; }
+    .user-email-muted { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem; }
+    .divider { height: 1px; background: #e2e8f0; margin: 1.5rem 0; }
+
+    .stats-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .mini-stat { text-align: center; }
+    .mini-stat .val { display: block; font-size: 1.5rem; font-weight: 800; color: var(--text-main); }
+    .mini-stat .lbl { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+
+    /* Nav items */
+    .profile-nav { padding: 1rem; border-radius: 1.5rem; list-style: none; }
+    .nav-item { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; text-decoration: none; color: var(--text-muted); font-weight: 600; border-radius: 1rem; transition: all 0.3s; margin-bottom: 0.5rem; }
+    .nav-item i { width: 20px; font-size: 1.1rem; }
+    .nav-item:hover { color: var(--primary); background: rgba(99, 102, 241, 0.05); transform: translateX(5px); }
+    .nav-item.active { background: var(--primary); color: white; box-shadow: var(--shadow-md); }
+    .logout-nav { margin-top: 1rem; color: #ef4444; border-top: 1px solid #f1f5f9; padding-top: 1.5rem; }
+    .logout-nav:hover { background: #fef2f2; color: #dc2626; }
+
+    /* Main Content */
+    .content-card { padding: 3rem; border-radius: 2.5rem; margin-bottom: 2rem; }
+    .card-title { margin-bottom: 3rem; }
+    .card-title h3 { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .card-title p { color: var(--text-muted); font-size: 1.1rem; }
+
+    .modern-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem; text-transform: uppercase; }
+    .input-wrapper { position: relative; }
+    .input-wrapper i { position: absolute; left: 1.25rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); transition: color 0.3s; }
+    .input-wrapper input { width: 100%; padding: 1rem 1.5rem 1rem 3.5rem; border-radius: 1rem; border: 2px solid #f1f5f9; background: #f8fafc; font-size: 1.05rem; transition: all 0.3s; }
+    .input-wrapper input:focus { border-color: var(--primary); outline: none; background: white; box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.1); }
+    .input-wrapper input:focus + i { color: var(--primary); }
+
+    .readonly input { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; border-color: transparent; }
+
+    .form-actions { margin-top: 3rem; text-align: right; }
+    .save-btn { display: inline-flex; align-items: center; gap: 1rem; background: var(--text-main); color: white; padding: 1.25rem 2.5rem; border-radius: 1.25rem; border: none; font-weight: 800; font-size: 1.1rem; cursor: pointer; transition: all 0.3s; }
+    .save-btn:hover { background: var(--primary); transform: translateY(-3px); box-shadow: 0 15px 30px var(--primary-glow); }
+
+    .info-notice { display: flex; gap: 2rem; align-items: center; border-left: 5px solid var(--primary) !important; padding: 2rem !important; }
+    .notice-icon { font-size: 2.5rem; color: var(--primary); }
+    .notice-text h4 { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .notice-text a { color: var(--primary); font-weight: 700; text-decoration: none; border-bottom: 1.5px solid transparent; }
+    .notice-text a:hover { border-color: var(--primary); }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 968px) {
+        .profile-grid { grid-template-columns: 1fr; }
+        .modern-form .form-row { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}

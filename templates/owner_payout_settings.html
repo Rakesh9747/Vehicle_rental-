@@ -1,0 +1,60 @@
+{% extends 'owner_base.html' %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2><i class="fa-solid fa-credit-card"></i> Payout Settings</h2>
+    <p class="text-muted">Configure your automated earnings transfers via Razorpay Route.</p>
+</div>
+
+<div class="dashboard-section" style="max-width: 800px;">
+    <div class="glass-card" style="padding: 2.5rem; border-radius: var(--radius-xl);">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 2rem;">
+                <label style="display: block; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-main);">
+                    Razorpay Account ID (acc_XXXXXXXXXXXX)
+                </label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-id-card" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--primary);"></i>
+                    <input type="text" name="razorpay_account_id" value="{{ owner.razorpay_account_id|default:'' }}" 
+                           placeholder="acc_XXXXXXXXXXXX" required
+                           style="width: 100%; padding: 1rem 1rem 1rem 3rem; border: 1px solid #e2e8f0; border-radius: var(--radius-md); font-family: monospace; font-size: 1.1rem;">
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.75rem;">
+                    <i class="fa-solid fa-circle-info"></i> Your Account ID is provided by the platform administrator once your onboarding as a Razorpay Linked Account is complete.
+                </p>
+            </div>
+
+            <div style="background: rgba(99, 102, 241, 0.05); padding: 1.5rem; border-radius: var(--radius-md); margin-bottom: 2rem; border: 1px solid rgba(99, 102, 241, 0.1);">
+                <h4 style="margin: 0 0 0.5rem 0; color: var(--primary);"><i class="fa-solid fa-bolt"></i> Automation Active</h4>
+                <p style="margin: 0; font-size: 0.9rem; line-height: 1.5; color: #475569;">
+                    Once linked, <strong>90% of every payment</strong> will be automatically routed to your account. The remaining 10% is the platform service fee.
+                </p>
+            </div>
+
+            <button type="submit" class="book-btn-modern" style="width: 100%; padding: 1.2rem; font-size: 1.1rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Save Payout Settings
+            </button>
+        </form>
+    </div>
+
+    <div style="margin-top: 3rem;">
+        <h3>How to find your Account ID?</h3>
+        <div style="display: grid; gap: 1rem; margin-top: 1rem;">
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                <div style="background: var(--primary); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.8rem; font-weight: 800;">1</div>
+                <p style="margin: 0; font-size: 0.95rem;">Receive an onboarding invitation from DriveEase Admin via email.</p>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                <div style="background: var(--primary); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.8rem; font-weight: 800;">2</div>
+                <p style="margin: 0; font-size: 0.95rem;">Complete your KYC on the Razorpay dashboard.</p>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                <div style="background: var(--primary); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.8rem; font-weight: 800;">3</div>
+                <p style="margin: 0; font-size: 0.95rem;">Copy the "Linked Account ID" from your profile and paste it above.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

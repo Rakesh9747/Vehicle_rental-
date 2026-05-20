@@ -1,0 +1,66 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+
+<div class="dashboard-header">
+    <h2><i class="fa-solid fa-user-tie"></i> Vehicle Owners</h2>
+    <p class="text-muted">Manage all partners providing vehicles on the platform.</p>
+</div>
+
+<div class="dashboard-section">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Owner Details</th>
+                <th>Contact info</th>
+                <th>Vehicles Count</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for data in owner_data %}
+            <tr>
+                <td><strong>{{ data.owner.name }}</strong></td>
+                <td>
+                    <div class="contact-item">
+                        <i class="fa-solid fa-envelope" style="font-size: 0.8rem; color: var(--primary);"></i> {{ data.owner.email }}
+                    </div>
+                    <div class="contact-item">
+                        <i class="fa-solid fa-phone" style="font-size: 0.8rem; color: var(--accent);"></i> {{ data.owner.phone }}
+                    </div>
+                </td>
+                <td>
+                    <span class="status-badge" style="background: rgba(99, 102, 241, 0.1); color: var(--primary);">
+                        {{ data.count }} Vehicles active
+                    </span>
+                </td>
+                <td>
+                    {% if data.count == 0 %}
+                        <span class="text-muted" style="font-style: italic; font-size: 0.9rem;">No vehicles yet</span>
+                    {% else %}
+                        <a href="/admin-vehicles/" class="action-link">
+                            View Vehicles <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem;"></i>
+                        </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                    No vehicle owners found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .dashboard-header { margin-bottom: 2rem; }
+    .dashboard-section { background: white; padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid #e2e8f0; }
+    .contact-item { font-size: 0.9rem; margin-bottom: 2px; display: flex; align-items: center; gap: 8px; }
+    .action-link { text-decoration: none; color: var(--primary); font-weight: 600; font-size: 0.9rem; transition: color 0.2s; }
+    .action-link:hover { color: var(--primary-dark); text-decoration: underline; }
+</style>
+
+{% endblock %}

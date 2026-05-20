@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #map { height: 350px; border-radius: var(--radius-md); margin-bottom: 2rem; border: 2px solid #e2e8f0; z-index: 10; }
+    .map-helper { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+</style>
+
+<div class="auth-container" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); padding: 4rem 1rem;">
+    <div class="form-box glass-card" style="max-width: 900px; width: 100%; border-radius: var(--radius-xl); padding: 4rem;">
+        
+        <div style="text-align: center; margin-bottom: 3.5rem;">
+            <div style="width: 80px; height: 80px; background: rgba(99, 102, 241, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; color: var(--primary); font-size: 2.5rem;">
+                <i class="fa-solid fa-car-on"></i>
+            </div>
+            <h2 class="gradient-text" style="font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; border: none;">List Your Vehicle</h2>
+            <p class="text-muted" style="font-size: 1.1rem;">Start earning by sharing your vehicle with the community.</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="common-form">
+            {% csrf_token %}
+            
+            <!-- Hidden Coordinate Fields -->
+            <input type="hidden" name="lat" id="lat" value="{{ vehicle.latitude|default:'' }}">
+            <input type="hidden" name="lng" id="lng" value="{{ vehicle.longitude|default:'' }}">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label><i class="fa-solid fa-tag"></i> Vehicle Name</label>
+                    <input type="text" name="vehicle_name" placeholder="e.g. BMW X5 M-Sport" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-industry"></i> Brand / Manufacturer</label>
+                    <input type="text" name="brand" placeholder="e.g. BMW" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-car-side"></i> Vehicle Type</label>
+                    <select name="vehicle_type" required style="width: 100%; padding: 1rem 1.25rem; border: 2px solid #e2e8f0; border-radius: var(--radius-md); background: #f8fafc; font-weight: 500; color: #334155;">
+                        <option value="car">Car</option>
+                        <option value="bike">Bike</option>
+                        <option value="scooty">Scooty</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-gears"></i> Engine Capacity (CC)</label>
+                    <input type="number" name="engine_cc" placeholder="e.g. 2998" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-calendar"></i> Year of Purchase</label>
+                    <input type="number" name="year_purchased" placeholder="e.g. 2023" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-indian-rupee-sign"></i> Rental Price (Per Day)</label>
+                    <input type="number" name="price_per_day" placeholder="e.g. 5000" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-truck-ramp-box"></i> Max Delivery Hub (KM)</label>
+                    <input type="number" name="max_delivery_range" placeholder="e.g. 15" required>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 2rem;">
+                <label><i class="fa-solid fa-map-location-dot"></i> Parking / Store Location</label>
+                <p class="map-helper"><i class="fa-solid fa-circle-info"></i> Click on the map to pin your exact location or use the GPS button.</p>
+                <div id="map"></div>
+                
+                <div style="position: relative;">
+                    <input type="text" name="location" id="location-input" placeholder="Address will auto-fill or type manually..." required style="padding-right: 50px;">
+                    <button type="button" onclick="locateUser()" id="locate-btn" title="Use my GPS" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: var(--text-main); color: white; border: none; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;">
+                        <i class="fa-solid fa-crosshairs"></i>
+                    </button>
+                </div>
+                <div id="location-error" style="color: #ef4444; font-size: 0.85rem; margin-top: 8px; display: none; font-weight: 500;"></div>
+            </div>
+
+            <div class="form-grid" style="margin-top: 2rem;">
+                <div class="form-group">
+                    <label><i class="fa-solid fa-image"></i> Vehicle Thumbnail</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" name="image" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-file-shield"></i> RC / Insurance (PDF)</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" name="document" required>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn hover-lift">
+                <i class="fa-solid fa-rocket"></i>
+                VERIFY & LIST VEHICLE
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+    .form-group label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: var(--text-muted); margin-bottom: 0.75rem !important; display: flex; align-items: center; gap: 0.5rem; }
+    .form-group label i { color: var(--primary); }
+    .form-group input { background: #f8fafc; border: 2px solid #e2e8f0; padding: 1rem 1.25rem !important; font-weight: 500; }
+    .form-group input:focus { background: white; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-glow); }
+    .file-input-wrapper { background: #f8fafc; border: 2px dashed #cbd5e1; padding: 0.5rem; border-radius: var(--radius-md); transition: all 0.2s; }
+    .file-input-wrapper:hover { border-color: var(--primary); background: rgba(99, 102, 241, 0.02); }
+    .submit-btn { background: var(--primary); color: white; width: 100%; padding: 1.25rem; border: none; border-radius: var(--radius-md); font-weight: 800; font-size: 1.1rem; margin-top: 3.5rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 1rem; box-shadow: 0 10px 20px -5px var(--primary-glow); }
+    @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } .form-box { padding: 2rem !important; } }
+</style>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    let map;
+    let marker;
+
+    function initMap() {
+        // Initial view (Mumbai center or saved coords)
+        const savedLat = document.getElementById('lat').value;
+        const savedLng = document.getElementById('lng').value;
+        
+        const startPos = savedLat && savedLng ? [savedLat, savedLng] : [19.0760, 72.8777];
+        
+        map = L.map('map').setView(startPos, 13);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        if (savedLat && savedLng) {
+            marker = L.marker(startPos).addTo(map);
+        }
+
+        map.on('click', function(e) {
+            updateMarker(e.latlng.lat, e.latlng.lng);
+        });
+    }
+
+    function updateMarker(lat, lng) {
+        if (marker) {
+            marker.setLatLng([lat, lng]);
+        } else {
+            marker = L.marker([lat, lng]).addTo(map);
+        }
+        
+        document.getElementById('lat').value = lat;
+        document.getElementById('lng').value = lng;
+
+        // Reverse Geocode
+        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.display_name) {
+                    document.getElementById('location-input').value = data.display_name;
+                }
+            });
+    }
+
+    function locateUser() {
+        const icon = document.querySelector('#locate-btn i');
+        icon.classList.add('fa-spin');
+        
+        if (!navigator.geolocation) {
+            showError("Geolocation not supported.");
+            icon.classList.remove('fa-spin');
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                map.setView([lat, lng], 15);
+                updateMarker(lat, lng);
+                icon.classList.remove('fa-spin');
+            },
+            () => {
+                showError("Location access denied.");
+                icon.classList.remove('fa-spin');
+            }
+        );
+    }
+
+    function showError(msg) {
+        const err = document.getElementById('location-error');
+        err.innerText = msg;
+        err.style.display = 'block';
+        setTimeout(() => err.style.display = 'none', 5000);
+    }
+
+    // photon autocomplete
+    const locInput = document.getElementById('location-input');
+    let debounceTimer;
+    locInput.addEventListener('input', function() {
+        const query = this.value;
+        clearTimeout(debounceTimer);
+        if (query.length < 3) return;
+        debounceTimer = setTimeout(() => {
+            fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=5`)
+                .then(res => res.json())
+                .then(data => showSuggestions(data.features));
+        }, 300);
+    });
+
+    function showSuggestions(features) {
+        let list = document.getElementById('autocomplete-list') || document.createElement('div');
+        list.id = 'autocomplete-list'; list.className = 'autocomplete-items';
+        locInput.parentNode.appendChild(list);
+        list.innerHTML = '';
+        features.forEach(f => {
+            const item = document.createElement('div');
+            const name = f.properties.name + (f.properties.city ? `, ${f.properties.city}` : '');
+            item.innerHTML = `<strong>${name}</strong><br><small>${f.properties.country || ''}</small>`;
+            item.onclick = () => {
+                locInput.value = name;
+                const lat = f.geometry.coordinates[1];
+                const lng = f.geometry.coordinates[0];
+                map.setView([lat, lng], 15);
+                updateMarker(lat, lng);
+                list.innerHTML = '';
+            };
+            list.appendChild(item);
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        const list = document.getElementById('autocomplete-list');
+        if (list && e.target !== locInput) list.innerHTML = '';
+    });
+
+    window.onload = initMap;
+</script>
+
+<style>
+    .autocomplete-items { position: absolute; border: 1px solid #ddd; z-index: 1000; top: 100%; left: 0; right: 0; background: white; border-radius: 0 0 12px 12px; overflow: hidden; box-shadow: var(--shadow-md); }
+    .autocomplete-items div { padding: 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; color: #334155; }
+    .autocomplete-items div:hover { background-color: #f8fafc; }
+</style>
+{% endblock %}

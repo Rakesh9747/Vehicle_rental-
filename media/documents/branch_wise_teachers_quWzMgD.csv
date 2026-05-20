@@ -1,0 +1,9 @@
+teacher_id,name,branch,subject,phone_number
+2026MCAT101,Dr Srinivas,MCA,DBMS,9001122334
+2026MCAT102,Ms Kavya,MCA,Python,9887766554
+2026CSET101,Dr Rajesh,CSE,Data Structures,9123456780
+2026ECET101,Dr Sunitha,ECE,VLSI Design,9123456781
+2026AIDST101,Prof Anil,AIDS,Machine Learning,9123456782
+2026MECHT101,Dr Vikram,MECH,Thermodynamics,9123456783
+2026CIVILT101,Prof Santosh,CIVIL,Structural Analysis,9123456784
+2026EEET101,Ms Divya,EEE,Power Systems,9123456785

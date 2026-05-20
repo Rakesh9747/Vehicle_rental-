@@ -1,0 +1,68 @@
+<div class="vehicle-card hover-lift" style="animation: fadeInUp 0.6s ease-out 0.1s backwards;">
+    <div class="card-image-wrapper">
+        {% if vehicle.image %}
+            <img src="{{ vehicle.image.url }}" alt="{{ vehicle.vehicle_name }}">
+        {% else %}
+            <img src="/static/images/vehicle_placeholder.png" alt="Placeholder">
+        {% endif %}
+        
+        {% if vehicle.dist_km is not None %}
+        <div class="distance-badge {% if not vehicle.is_nearby %}further-badge{% endif %}">
+            <i class="fa-solid fa-{% if vehicle.is_nearby %}location-arrow{% else %}route{% endif %}"></i>
+            {{ vehicle.dist_km }} KM
+        </div>
+        {% endif %}
+
+        <div class="price-overlay">
+            <span class="currency">₹</span>
+            <span class="amount">{{ vehicle.price_per_day }}</span>
+            <span class="period">/day</span>
+        </div>
+    </div>
+    
+    <div class="card-content">
+        <div class="card-header">
+            <h3 style="margin: 0; font-size: 1.25rem;">{{ vehicle.vehicle_name }}</h3>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <span class="type-badge">{{ vehicle.vehicle_type|upper }}</span>
+                <span class="status-badge status-available" style="font-size: 0.65rem;">AVAILABLE</span>
+            </div>
+        </div>
+        
+        <p class="brand-text">{{ vehicle.brand }}</p>
+
+        <style>
+            .type-badge {
+                background: rgba(99, 102, 241, 0.1);
+                color: var(--primary);
+                padding: 0.2rem 0.6rem;
+                border-radius: 4px;
+                font-size: 0.6rem;
+                font-weight: 800;
+                letter-spacing: 0.05em;
+            }
+        </style>
+
+        <div class="vehicle-specs">
+            <div class="spec-item">
+                <i class="fa-solid fa-gears"></i>
+                <span>{{ vehicle.engine_cc }} CC</span>
+            </div>
+            <div class="spec-item">
+                <i class="fa-solid fa-calendar-days"></i>
+                <span>{{ vehicle.year_purchased }}</span>
+            </div>
+            <div class="spec-item">
+                <i class="fa-solid fa-map-pin"></i>
+                <span>{{ vehicle.location|truncatechars:8 }}</span>
+            </div>
+        </div>
+        
+        <a href="/vehicle-details/{{ vehicle.id }}/" style="text-decoration: none;">
+            <button class="book-btn-modern">
+                <span>VIEW DETAILS</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </a>
+    </div>
+</div>

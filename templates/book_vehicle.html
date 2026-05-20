@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="booking-container">
+    <h2 class="booking-title">
+        <i class="fa-solid fa-file-contract" style="color: var(--primary);"></i>
+        Reserve Your Ride
+    </h2>
+
+    <div class="vehicle-info">
+        <h3 style="font-weight: 800; color: var(--text-main);">{{ vehicle.vehicle_name }}</h3>
+        <p><i class="fa-solid fa-industry"></i> {{ vehicle.brand }}</p>
+        <div style="display: flex; gap: 1rem; align-items: center; margin-top: 0.5rem;">
+            <p style="font-weight: 700; color: var(--primary);">₹{{ vehicle.price_per_day }} <span style="font-weight: 400; color: var(--text-muted); font-size: 0.8rem;">/ per day</span></p>
+            <span style="background: #f1f5f9; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">
+                <i class="fa-solid fa-truck-fast"></i> {{ vehicle.max_delivery_range }} KM Range
+            </span>
+        </div>
+    </div>
+
+    <div style="background: rgba(99, 102, 241, 0.05); border-left: 4px solid var(--primary); padding: 1rem; border-radius: 4px; margin-bottom: 2rem; font-size: 0.85rem;">
+        <i class="fa-solid fa-circle-info" style="color: var(--primary);"></i>
+        <strong>Radius Check:</strong> This vehicle is located in <strong>{{ vehicle.location }}</strong>. Please ensure your delivery address is within the <strong>{{ vehicle.max_delivery_range }} KM</strong> service range to complete the booking.
+    </div>
+
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #map { height: 300px; border-radius: 8px; margin-bottom: 2rem; border: 2px solid #e2e8f0; z-index: 10; }
+    .map-helper { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+    .autocomplete-items { position: absolute; border: 1px solid #ddd; z-index: 1000; top: 100%; left: 0; right: 0; background: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-radius: 0 0 8px 8px; }
+    .autocomplete-items div { padding: 10px; cursor: pointer; border-bottom: 1px solid #eee; color: #333; text-align: left; }
+    .autocomplete-items div:hover { background-color: #f8f9fa; }
+</style>
+
+<form method="POST" enctype="multipart/form-data" class="booking-form">
+    {% csrf_token %}
+
+    <!-- Hidden Coordinate Fields -->
+    <input type="hidden" name="lat" id="lat">
+    <input type="hidden" name="lng" id="lng">
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+        <div>
+            <label><i class="fa-solid fa-id-card"></i> Driving License</label>
+            <input type="file" name="driving_license" required>
+        </div>
+        <div>
+            <label><i class="fa-solid fa-address-card"></i> Aadhar Card</label>
+            <input type="file" name="aadhar_card" required>
+        </div>
+    </div>
+
+    <label style="margin-top: 1.5rem;"><i class="fa-solid fa-location-dot"></i> Delivery Location</label>
+    <p class="map-helper"><i class="fa-solid fa-circle-info"></i> Pin your delivery point on the map or type your address.</p>
+    <div id="map"></div>
+    
+    <div style="position: relative;">
+        <input type="text" name="location" id="location-input" placeholder="Start typing delivery address..." required>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+        <div>
+            <label><i class="fa-solid fa-calendar-plus"></i> Pickup Date</label>
+            <input type="date" name="start_date" id="start_date" required>
+        </div>
+        <div>
+            <label><i class="fa-solid fa-calendar-minus"></i> Return Date</label>
+            <input type="date" name="end_date" id="end_date" required>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let map;
+        let marker;
+
+        const vehicleLat = {{ vehicle.latitude|default:19.0760 }};
+        const vehicleLng = {{ vehicle.longitude|default:72.8777 }};
+
+        function initMap() {
+            map = L.map('map').setView([vehicleLat, vehicleLng], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Show vehicle location as a non-draggable marker for reference
+            L.marker([vehicleLat, vehicleLng], {
+                icon: L.icon({
+                    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+                    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                    iconSize: [25, 41],
+                    iconAnchor: [12, 41],
+                    popupAnchor: [1, -34],
+                    shadowSize: [41, 41]
+                })
+            }).addTo(map).bindPopup("Vehicle Location").openPopup();
+
+            map.on('click', function(e) {
+                updateMarker(e.latlng.lat, e.latlng.lng);
+            });
+        }
+
+        function updateMarker(lat, lng) {
+            if (marker) {
+                marker.setLatLng([lat, lng]);
+            } else {
+                marker = L.marker([lat, lng], {draggable: true}).addTo(map);
+                marker.on('dragend', function(event) {
+                    const position = marker.getLatLng();
+                    updateMarker(position.lat, position.lng);
+                });
+            }
+            
+            document.getElementById('lat').value = lat;
+            document.getElementById('lng').value = lng;
+
+            fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.display_name) {
+                        document.getElementById('location-input').value = data.display_name;
+                    }
+                });
+        }
+
+        // Existing date logic
+        const today = new Date().toISOString().split('T')[0];
+        const startDateInput = document.getElementById('start_date');
+        const endDateInput = document.getElementById('end_date');
+        startDateInput.setAttribute('min', today);
+        endDateInput.setAttribute('min', today);
+        startDateInput.addEventListener('change', function() {
+            endDateInput.setAttribute('min', this.value);
+            if (endDateInput.value < this.value) endDateInput.value = this.value;
+        });
+
+        // Photon autocomplete
+        const locInput = document.getElementById('location-input');
+        let debounceTimer;
+        locInput.addEventListener('input', function() {
+            const query = this.value;
+            clearTimeout(debounceTimer);
+            if (query.length < 3) return;
+            debounceTimer = setTimeout(() => {
+                fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=5`)
+                    .then(res => res.json())
+                    .then(data => showSuggestions(data.features));
+            }, 300);
+        });
+
+        function showSuggestions(features) {
+            let list = document.getElementById('autocomplete-list') || document.createElement('div');
+            list.id = 'autocomplete-list'; list.className = 'autocomplete-items';
+            locInput.parentNode.appendChild(list);
+            list.innerHTML = '';
+            features.forEach(f => {
+                const item = document.createElement('div');
+                const name = f.properties.name + (f.properties.city ? `, ${f.properties.city}` : '');
+                item.innerHTML = `<strong>${name}</strong><br><small>${f.properties.country || ''}</small>`;
+                item.onclick = () => {
+                    locInput.value = name;
+                    const lat = f.geometry.coordinates[1];
+                    const lng = f.geometry.coordinates[0];
+                    map.setView([lat, lng], 14);
+                    updateMarker(lat, lng);
+                    list.innerHTML = '';
+                };
+                list.appendChild(item);
+            });
+        }
+
+        window.onload = initMap;
+        document.addEventListener('click', (e) => {
+            const list = document.getElementById('autocomplete-list');
+            if (list && e.target !== locInput) list.innerHTML = '';
+        });
+    </script>
+
+        <label><i class="fa-solid fa-user-tie"></i> Driver Option</label>
+        <select name="driver_option">
+            <option value="without_driver">Self Drive (Without Driver)</option>
+            <option value="with_driver">Professional Driver (With Driver)</option>
+        </select>
+
+        <button type="submit" class="book-btn" style="margin-top: 3rem; padding: 1.25rem;">
+            <i class="fa-solid fa-credit-card"></i>
+            PROCEED TO PAYMENT
+        </button>
+    </form>
+</div>
+
+
+{% endblock %}
